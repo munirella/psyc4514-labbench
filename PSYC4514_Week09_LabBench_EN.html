@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 9 Lab Bench — Combine files</title>
+<style>
+  :root{
+    --deep:#065A82; --teal:#1C7293; --mid:#21295C; --ink:#16203D;
+    --amber:#D98A1F; --amber-soft:#FDF3E3;
+    --grey:#5B6478; --line:#D5DCE6; --panel:#EEF3F8; --page:#FFFFFF;
+    --okbg:#F2FAF4; --okline:#BBDCC4; --okink:#1F7A3D;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,Cambria,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--page);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px 72px}
+  @media(max-width:600px){.wrap{padding:0 16px 56px}}
+  header.top{border-bottom:1px solid var(--line);background:var(--page);position:sticky;top:0;z-index:20}
+  .top-inner{max-width:1080px;margin:0 auto;padding:18px 24px 14px;display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between}
+  @media(max-width:600px){.top-inner{padding:14px 16px 12px}}
+  h1{font-family:var(--serif);font-size:22px;font-weight:700;margin:0;letter-spacing:-.2px}
+  .course{font-size:13px;color:var(--grey)}
+  section{padding-top:32px}
+  h2{font-family:var(--serif);font-size:26px;margin:0 0 6px;font-weight:700}
+  .lede{color:var(--grey);max-width:72ch;margin:0 0 24px;font-size:15px}
+  h3{font-size:14px;margin:0 0 9px;font-weight:600;color:var(--grey);text-transform:uppercase;letter-spacing:.06em}
+  .note{font-size:13px;color:var(--grey)}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{font-family:var(--mono);font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:4px;color:var(--deep)}
+  .step{border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px;background:var(--page)}
+  .step[hidden]{display:none}
+  .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px dashed var(--line);border-radius:10px;padding:26px 16px;background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s}
+  .drop:hover,.drop:focus-within,.drop.over{border-color:var(--teal);background:#E6F0F6}
+  .drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .dropt{font-weight:600;color:var(--deep);font-size:15px}
+  .tw{overflow-x:auto;margin-top:16px}
+  table.t{border-collapse:collapse;width:100%;font-size:13.5px}
+  table.t th{text-align:left;padding:7px 9px;font-size:11.5px;font-weight:600;color:var(--grey);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.t td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.t td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  table.t td.f{font-family:var(--mono);font-size:12.5px;word-break:break-all;min-width:180px}
+  table.t td.c{font-family:var(--mono);font-weight:700;white-space:nowrap}
+  table.t tr.off td{color:#9AA3B2}
+  table.t tr.off td.c{text-decoration:line-through}
+  .flag{display:block;font-size:12.5px;color:#6B4708;background:var(--amber-soft);border:1px solid #F0D6A8;border-radius:6px;padding:4px 8px;margin:0 0 4px}
+  .flag:last-child{margin-bottom:0}
+  .ok{font-size:12.5px;color:var(--okink)}
+  .loops{display:flex;gap:8px;flex-wrap:wrap}
+  .loops label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+  .loops label:has(input:checked){border-color:var(--deep);background:#E6F0F6}
+  .loops input{accent-color:var(--deep)}
+  .grp{margin-top:12px}
+  .grp h4{font-size:12.5px;margin:0 0 6px;color:var(--grey);font-weight:600}
+  .cols{display:flex;gap:6px;flex-wrap:wrap}
+  .cols label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 11px 3px 8px;font-family:var(--mono);font-size:12.5px;cursor:pointer;background:var(--page)}
+  .cols label:has(input:checked){border-color:var(--teal);background:#E6F0F6;color:var(--deep)}
+  .cols input{accent-color:var(--teal);margin:0}
+  details.more summary{cursor:pointer;font-size:13px;color:var(--teal);margin-top:12px}
+  .sum{font-family:var(--mono);font-size:14px;margin:0 0 10px}
+  table.pv{border-collapse:collapse;font-size:12.5px;font-family:var(--mono)}
+  table.pv th{background:var(--panel);text-align:left;padding:5px 8px;border:1px solid var(--line);white-space:nowrap;font-weight:600}
+  table.pv td{padding:4px 8px;border:1px solid var(--line);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+  table.pv td.nn{text-align:right}
+  .btn{font:inherit;font-size:15px;font-weight:600;padding:11px 18px;border-radius:8px;border:1px solid var(--deep);background:var(--deep);color:#fff;cursor:pointer;margin-top:14px}
+  .btn:hover{background:var(--teal);border-color:var(--teal)}
+  .btn:focus-visible,.drop:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .btn[disabled]{background:#9AA3B2;border-color:#9AA3B2;cursor:default}
+  .callout{background:var(--amber-soft);border:1px solid #F0D6A8;border-radius:8px;padding:16px 18px;font-size:14px;color:#6B4708;margin-top:26px}
+  .callout b{color:#8A5A10}
+  .foot{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+  .err{color:#A0310E;font-size:14px;margin-top:10px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <h1>Week 9 Lab Bench</h1><div class="course">PSYC&nbsp;4514 · Building Cognitive Experiments</div>
+</div></header>
+<div class="wrap">
+<section>
+  <h2>Combine files</h2>
+  <p class="lede">PsychoPy writes a separate CSV file for each participant, with one row per trial. This page lines the files up by column name, keeps only the rows of the loop you choose, and writes everything into a single Excel file (.xlsx). Your files never leave your computer; everything happens inside the browser.</p>
+
+  <div class="step" id="st1">
+    <h3>1 · Choose the files</h3>
+    <label class="drop" id="drop">
+      <input type="file" id="fi" multiple accept=".csv,.tsv,.txt,text/csv,text/plain">
+      <span class="dropt">Drop the CSV files here, or click to choose them</span>
+      <span class="note">You can select every file in the <code>data</code> folder at once (Ctrl+A or ⌘A); anything that is not a CSV file is skipped.</span>
+    </label>
+    <div class="err" id="err"></div>
+    <div class="tw" id="ftab"></div>
+  </div>
+
+  <div class="step" id="st2" hidden>
+    <h3>2 · Which rows?</h3>
+    <p class="note" style="margin:0 0 10px">Choose the loop of your main trials. Practice and instruction rows do not go into the file.</p>
+    <div class="loops" id="loops"></div>
+  </div>
+
+  <div class="step" id="st3" hidden>
+    <h3>3 · Which columns?</h3>
+    <p class="note" style="margin:0">The columns from your conditions file and the response columns (<code>keys</code>, <code>corr</code>, <code>rt</code>) come pre-selected. Columns are matched by name, so files with a different column order still line up.</p>
+    <div id="cols"></div>
+  </div>
+
+  <div class="step" id="st4" hidden>
+    <h3>4 · Preview and download</h3>
+    <p class="sum" id="sum"></p>
+    <div class="tw"><table class="pv" id="pv"></table></div>
+    <p class="note" id="pvn" style="margin:8px 0 0"></p>
+    <button class="btn" id="dl" type="button">Download the Excel file (.xlsx)</button>
+  </div>
+
+  <div class="callout"><b>The next step is in Excel.</b> Open the file you downloaded. Type <code>rt_ms</code> as the header of the first empty column and <code>include</code> next to it, and apply your rule with a formula; then, on a new sheet, take each participant's mean in each condition with the <code>AVERAGEIFS</code> formula (<code>ÇOKEĞERORTALAMA</code> in Excel in Turkish). Leave the raw CSV files untouched: they are handed in exactly as they are.</div>
+</section>
+<p class="note foot">This page is a teaching tool that runs inside your browser; the files you choose are not uploaded anywhere.</p>
+</div>
+<script>
+const L = {
+ nocode: 'nocode',
+ fNocode: lab => `Participant code is empty; it will appear as ${lab}.`,
+ fDup: (c, n) => `Code ${c} also appears in another file; this file was named ${n}. Two different people, or the same person running the task twice? If it is a second run, untick it.`,
+ fOther: x => `File from another task (expName: ${x}); not included.`,
+ fTab: 'Tab-separated: the file looks like it was opened and re-saved in Excel. Never open and save the raw files.',
+ fSemi: 'Semicolon-separated: the file looks like it was saved by Excel with Turkish settings; decimal commas were converted to points.',
+ fNoLoop: lp => `This file has no rows from the ${lp} loop.`,
+ fShort: (a, b) => `Fewer main trials than the other files (${a}/${b}): the run may have stopped early.`,
+ fNoResp: 'No response was recorded on any main trial.',
+ okFlag: 'No problems found',
+ th: ['Use', 'File', 'Participant', 'Task', 'Main trials', 'Responses', 'Accuracy', 'Note'],
+ pct: x => x.toFixed(1) + '%',
+ skipped: n => `${n} file(s) skipped because they are not CSV files (.log, .psydat, etc.).`,
+ nocsv: 'None of the selected files is a CSV file.',
+ rowsN: n => `${n} rows`,
+ gPart: 'Participant',
+ gCond: 'From the conditions file',
+ gResp: 'Response',
+ gOther: n => `Other columns (${n})`,
+ fileCol: 'file',
+ summary: (f, r, c) => `${f} files · ${r} rows · ${c} columns`,
+ previewNote: k => `Showing the first ${k} rows.`,
+ sheet: 'data',
+ suffix: 'combined',
+ dataWord: 'data'
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const META = new Set(['thisN','thisTrialN','thisRepN','thisIndex','notes','piloting','participant','session','date','expName','expVersion','psychopyVersion','frameRate','expStart']);
+const RESP = /^(.+)\.(keys|corr|rt|clicked_name|time)$/;
+let files = [];      // parsed files, sorted by name
+let loop = null;     // chosen loop
+let chosen = null;   // Set of chosen columns (null = defaults)
+let skipped = 0;
+
+function detectSep(text){
+  const head = text.slice(0, 4000);
+  let line = '', q = false;
+  for (const ch of head){ if (ch === '"') q = !q; if (!q && (ch === '\n' || ch === '\r')) break; line += ch; }
+  const n = c => line.split(c).length - 1;
+  const tab = n('\t'), semi = n(';'), comma = n(',');
+  if (tab > comma && tab >= semi) return '\t';
+  if (semi > comma) return ';';
+  return ',';
+}
+function parseCSV(text, sep){
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){
+      if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+      continue;
+    }
+    if (c === '"') q = true;
+    else if (c === sep){ row.push(f); f = ''; }
+    else if (c === '\n'){ row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function readFile(file){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsText(file, 'utf-8'); });
+}
+async function addFiles(list){
+  $('err').textContent = '';
+  const csvs = [...list].filter(f => /\.(csv|tsv|txt)$/i.test(f.name));
+  skipped = list.length - csvs.length;
+  const out = [];
+  for (const f of csvs){
+    let text = await readFile(f);
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const sep = detectSep(text);
+    const rows = parseCSV(text, sep);
+    if (!rows.length) continue;
+    const hdr = rows[0].map(h => h.trim());
+    const idx = {};
+    hdr.forEach((h, i) => { if (h !== '' && !(h in idx)) idx[h] = i; });
+    const data = rows.slice(1).filter(r => r.some(c => c.trim() !== ''));
+    const get = (r, col) => (col in idx && idx[col] < r.length) ? r[idx[col]].trim() : '';
+    const loops = hdr.filter(h => /\.thisN$/.test(h)).map(h => h.slice(0, -6)).filter(h => h !== '');
+    const first = col => { for (const r of data){ const v = get(r, col); if (v !== '') return v; } return ''; };
+    out.push({ name: f.name, sep, hdr, idx, data, get, loops, code: first('participant'), exp: first('expName'), use: true, userSet: false });
+  }
+  if (!out.length){ $('err').textContent = L.nocsv; return; }
+  const byName = new Map(files.map(f => [f.name, f]));
+  out.forEach(f => byName.set(f.name, f));
+  files = [...byName.values()].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  chosen = null;
+  const all = [...new Set(files.flatMap(f => f.loops))];
+  if (!loop || !all.includes(loop)){
+    if (all.includes('trials')) loop = 'trials';
+    else loop = all.sort((a, b) => count(b) - count(a))[0] || null;
+  }
+  render();
+}
+function count(lp){ return files.reduce((s, f) => s + f.data.filter(r => f.get(r, lp + '.thisN') !== '').length, 0); }
+function mainRows(f){ return loop ? f.data.filter(r => f.get(r, loop + '.thisN') !== '') : []; }
+function respCols(f){ return f.hdr.filter(h => RESP.test(h) && !files.some(g => g.loops.includes(h.split('.')[0]))); }
+function isNoResp(v){ return v === '' || v === 'None' || v === '[]'; }
+
+function analyse(){
+  const tally = {};
+  files.forEach(f => { if (f.exp) tally[f.exp] = (tally[f.exp] || 0) + 1; });
+  const major = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || '';
+  const seen = {}; let k = 0;
+  files.forEach(f => {
+    f.flags = [];
+    f.rows = mainRows(f);
+    const keys = respCols(f).filter(h => /\.keys$|\.clicked_name$/.test(h));
+    f.nresp = keys.length ? f.rows.filter(r => keys.some(h => !isNoResp(f.get(r, h)))).length : null;
+    const corr = respCols(f).filter(h => /\.corr$/.test(h));
+    const cv = []; f.rows.forEach(r => corr.forEach(h => { const v = f.get(r, h); if (v !== '' && !isNaN(+v)) cv.push(+v); }));
+    f.acc = cv.length ? cv.reduce((s, x) => s + x, 0) / cv.length : null;
+    let lab = f.code;
+    if (!lab){ k += 1; lab = L.nocode + '_' + k; f.flags.push(L.fNocode(lab)); }
+    if (lab in seen){ seen[lab] += 1; const nl = lab + '_' + seen[lab]; f.flags.push(L.fDup(lab, nl)); lab = nl; } else seen[lab] = 1;
+    f.label = lab;
+    if (major && f.exp && f.exp !== major){ f.flags.push(L.fOther(f.exp)); if (!f.userSet) f.use = false; }
+    if (f.sep === '\t') f.flags.push(L.fTab);
+    if (f.sep === ';') f.flags.push(L.fSemi);
+  });
+  const full = Math.max(0, ...files.filter(f => f.exp === major || !major).map(f => f.rows.length));
+  files.forEach(f => {
+    if (!f.rows.length){ f.flags.push(L.fNoLoop(loop)); if (!f.userSet) f.use = false; }
+    else if (f.rows.length < full) f.flags.push(L.fShort(f.rows.length, full));
+    if (f.rows.length && f.nresp === 0) f.flags.push(L.fNoResp);
+  });
+}
+function fmtPct(x){ return x === null ? '–' : L.pct(x * 100); }
+
+function renderFiles(){
+  let h = '<table class="t"><thead><tr>' + L.th.map(t => '<th>' + esc(t) + '</th>').join('') + '</tr></thead><tbody>';
+  files.forEach((f, i) => {
+    h += '<tr class="' + (f.use ? '' : 'off') + '"><td><input type="checkbox" data-i="' + i + '" aria-label="' + esc(L.th[0] + ' ' + f.name) + '"' + (f.use ? ' checked' : '') + '></td>';
+    h += '<td class="f">' + esc(f.name) + '</td><td class="c">' + esc(f.label) + '</td><td>' + esc(f.exp || '–') + '</td>';
+    h += '<td class="n">' + f.rows.length + '</td><td class="n">' + (f.nresp === null ? '–' : f.nresp) + '</td><td class="n">' + fmtPct(f.acc) + '</td>';
+    h += '<td>' + (f.flags.length ? f.flags.map(x => '<span class="flag">' + esc(x) + '</span>').join('') : '<span class="ok">' + esc(L.okFlag) + '</span>') + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  if (skipped) h += '<p class="note">' + esc(L.skipped(skipped)) + '</p>';
+  $('ftab').innerHTML = h;
+  $('ftab').querySelectorAll('input[type=checkbox]').forEach(cb => cb.onchange = () => { const f = files[+cb.dataset.i]; f.use = cb.checked; f.userSet = true; render(); });
+}
+function renderLoops(){
+  const all = [...new Set(files.flatMap(f => f.loops))];
+  $('loops').innerHTML = all.map(lp => '<label><input type="radio" name="lp" value="' + esc(lp) + '"' + (lp === loop ? ' checked' : '') + '><code>' + esc(lp) + '</code><span class="note">' + esc(L.rowsN(count(lp))) + '</span></label>').join('');
+  $('loops').querySelectorAll('input').forEach(r => r.onchange = () => { loop = r.value; chosen = null; files.forEach(f => { if (!f.userSet) f.use = true; }); render(); });
+}
+function columnInfo(){
+  const used = files.filter(f => f.use);
+  const order = [];
+  used.forEach(f => f.hdr.forEach(h => { if (h !== '' && !order.includes(h)) order.push(h); }));
+  const filled = col => used.some(f => f.rows.some(r => f.get(r, col) !== ''));
+  const longText = col => used.some(f => f.rows.some(r => { const v = f.get(r, col); return v.length > 60 || v.includes('\n'); }));
+  const loopNames = new Set(files.flatMap(f => f.loops));
+  const cond = [], resp = [], other = [];
+  order.forEach(h => {
+    if (h === 'participant') return;
+    const pre = h.split('.')[0];
+    if (!h.includes('.') && !META.has(h) && filled(h) && !longText(h)) cond.push(h);
+    else if (RESP.test(h) && !loopNames.has(pre) && filled(h)) resp.push(h);
+    else other.push(h);
+  });
+  return { cond, resp, other };
+}
+function renderCols(){
+  const ci = columnInfo();
+  if (chosen === null) chosen = new Set([...ci.cond, ...ci.resp, '__file']);
+  const box = (h, lab) => '<label><input type="checkbox" data-c="' + esc(h) + '"' + (chosen.has(h) ? ' checked' : '') + '>' + esc(lab || h) + '</label>';
+  let h = '<div class="grp"><h4>' + esc(L.gPart) + '</h4><div class="cols"><label><input type="checkbox" checked disabled>participant</label>' + box('__file', L.fileCol) + '</div></div>';
+  if (ci.cond.length) h += '<div class="grp"><h4>' + esc(L.gCond) + '</h4><div class="cols">' + ci.cond.map(c => box(c)).join('') + '</div></div>';
+  if (ci.resp.length) h += '<div class="grp"><h4>' + esc(L.gResp) + '</h4><div class="cols">' + ci.resp.map(c => box(c)).join('') + '</div></div>';
+  if (ci.other.length) h += '<details class="more"><summary>' + esc(L.gOther(ci.other.length)) + '</summary><div class="cols" style="margin-top:8px">' + ci.other.map(c => box(c)).join('') + '</div></details>';
+  $('cols').innerHTML = h;
+  $('cols').querySelectorAll('input[data-c]').forEach(cb => cb.onchange = () => { cb.checked ? chosen.add(cb.dataset.c) : chosen.delete(cb.dataset.c); renderPreview(); });
+}
+function outColumns(){
+  const ci = columnInfo();
+  const cols = ['participant', ...[...ci.cond, ...ci.resp, ...ci.other].filter(c => chosen.has(c))];
+  if (chosen.has('__file')) cols.push('__file');
+  return cols;
+}
+const NUM = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+function cellValue(f, r, col){
+  if (col === 'participant') return f.label;
+  if (col === '__file') return f.name;
+  let v = f.get(r, col);
+  if (v === '') return null;
+  if (f.sep === ';' && /^[-+]?\d+,\d+$/.test(v)) v = v.replace(',', '.');
+  if (NUM.test(v) && !/^0\d/.test(v)) return Number(v);
+  return v;
+}
+function combined(){
+  const cols = outColumns();
+  const rows = [];
+  files.filter(f => f.use).forEach(f => f.rows.forEach(r => rows.push(cols.map(c => cellValue(f, r, c)))));
+  return { cols: cols.map(c => c === '__file' ? L.fileCol : c), rows };
+}
+function renderPreview(){
+  const { cols, rows } = combined();
+  const nf = files.filter(f => f.use && f.rows.length).length;
+  $('sum').textContent = L.summary(nf, rows.length, cols.length);
+  const k = Math.min(10, rows.length);
+  let h = '<thead><tr>' + cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>';
+  rows.slice(0, k).forEach(r => { h += '<tr>' + r.map(v => v === null ? '<td></td>' : typeof v === 'number' ? '<td class="nn">' + esc(String(v)) + '</td>' : '<td title="' + esc(v) + '">' + esc(v.length > 40 ? v.slice(0, 40) + '…' : v) + '</td>').join('') + '</tr>'; });
+  $('pv').innerHTML = h + '</tbody>';
+  $('pvn').textContent = rows.length ? L.previewNote(k) : '';
+  $('dl').disabled = !rows.length;
+}
+function render(){
+  analyse();
+  renderFiles();
+  const any = files.length > 0;
+  ['st2', 'st3', 'st4'].forEach(id => $(id).hidden = !any);
+  if (!any) return;
+  renderLoops(); renderCols(); renderPreview();
+}
+
+/* ---------- minimal XLSX writer (stored ZIP, inline strings) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(entries){
+  const enc = new TextEncoder(); const parts = []; const cent = []; let off = 0;
+  const d = new Date(); const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const e of entries){
+    const name = enc.encode(e.name); const data = typeof e.data === 'string' ? enc.encode(e.data) : e.data; const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true);
+    lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint16(28, name.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+    ch.setUint32(38, 0, true); ch.setUint32(42, off, true);
+    cent.push(new Uint8Array(ch.buffer), name);
+    off += 30 + name.length + data.length;
+  }
+  const csize = cent.reduce((s, p) => s + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, csize, true); end.setUint32(16, off, true);
+  const all = [...parts, ...cent, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(all.reduce((s, p) => s + p.length, 0)); let p = 0;
+  for (const a of all){ out.set(a, p); p += a.length; }
+  return out;
+}
+function colName(i){ let s = ''; i += 1; while (i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function xesc(s){ return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function cellXml(ref, v, style){
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + (style ? ' s="' + style + '"' : '') + '><v>' + v + '</v></c>';
+  return '<c r="' + ref + '" t="inlineStr"' + (style ? ' s="' + style + '"' : '') + '><is><t xml:space="preserve">' + xesc(v) + '</t></is></c>';
+}
+function xlsx(cols, rows, sheetName){
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const width = cols.map((c, j) => Math.min(40, Math.max(8, String(c).length + 2, ...rows.slice(0, 200).map(r => r[j] === null ? 0 : String(r[j]).length + 1))));
+  let sd = '<row r="1">' + cols.map((c, j) => cellXml(colName(j) + '1', String(c), 1)).join('') + '</row>';
+  rows.forEach((r, i) => { const n = i + 2; sd += '<row r="' + n + '">' + r.map((v, j) => cellXml(colName(j) + n, v, 0)).join('') + '</row>'; });
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="' + NS + '" xmlns:r="' + R + '">'
+    + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + '<sheetFormatPr defaultRowHeight="15"/><cols>' + width.map((w, j) => '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>'
+    + '<sheetData>' + sd + '</sheetData></worksheet>';
+  const files = [
+    { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+    { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="' + NS + '" xmlns:r="' + R + '"><bookViews><workbookView/></bookViews><sheets><sheet name="' + xesc(sheetName) + '" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+    { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+    { name: 'xl/styles.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="' + NS + '"><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' },
+    { name: 'xl/worksheets/sheet1.xml', data: sheet }
+  ];
+  return zip(files);
+}
+$('dl').onclick = () => {
+  const { cols, rows } = combined();
+  if (!rows.length) return;
+  const exp = (files.find(f => f.use && f.exp) || {}).exp || L.dataWord;
+  const blob = new Blob([xlsx(cols, rows, L.sheet)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = exp.replace(/[^A-Za-z0-9_-]+/g, '_') + '_' + L.suffix + '.xlsx';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$('fi').onchange = e => { if (e.target.files.length) addFiles(e.target.files); e.target.value = ''; };
+const dz = $('drop');
+['dragenter', 'dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('over'); }));
+dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+</script>
+</body>
+</html>
