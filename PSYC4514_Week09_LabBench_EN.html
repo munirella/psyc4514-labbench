@@ -73,6 +73,35 @@
   .callout b{color:#8A5A10}
   .foot{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
   .err{color:#A0310E;font-size:14px;margin-top:10px}
+  /* formulas */
+  #formulas{scroll-margin-top:72px}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .seg label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+  .seg label:has(input:checked){border-color:var(--deep);background:#E6F0F6}
+  .seg input{accent-color:var(--deep)}
+  .lo{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 16px;font-size:14px}
+  .lo[hidden]{display:none}
+  .lo b.t{display:block;color:var(--deep);margin-bottom:6px}
+  .lo ol{margin:0;padding-left:20px}
+  .lo li{margin:3px 0}
+  .fg{margin-top:18px}
+  .fg h4{font-size:13px;margin:0 0 6px;color:var(--ink);font-weight:400}
+  table.fx{border-collapse:collapse;width:100%;font-size:13.5px}
+  table.fx th{text-align:left;padding:6px 8px;font-size:11.5px;font-weight:600;color:var(--grey);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
+  table.fx td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.fx td.cell{font-family:var(--mono);color:var(--grey);white-space:nowrap;width:4em}
+  table.fx td.hd{font-family:var(--mono);font-weight:700;white-space:nowrap;width:1%}
+  table.fx td.fo code{display:block;user-select:all;-webkit-user-select:all;word-break:break-all;white-space:pre-wrap;background:var(--panel);padding:5px 8px;color:var(--ink)}
+  table.fx td.cp{width:1%;white-space:nowrap;text-align:right}
+  .cpb{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;border:1px solid var(--deep);background:var(--page);color:var(--deep);cursor:pointer;min-width:7.5em}
+  .cpb:hover{background:#E6F0F6}
+  .cpb.done{background:var(--okbg);border-color:var(--okline);color:var(--okink)}
+  .cpb:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .fnote{font-size:13px;color:var(--grey);margin:6px 0 0}
+  .rule{font-size:14px;margin:0}
+  .paste{margin-top:18px}
+  .paste ul{margin:6px 0 0;padding-left:20px}
+  .paste li{margin:3px 0}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -116,8 +145,23 @@
     <button class="btn" id="dl" type="button">Download the Excel file (.xlsx)</button>
   </div>
 
-  <div class="callout"><b>The next step is in Excel.</b> Open the file you downloaded. Type <code>rt_ms</code> as the header of the first empty column and <code>include</code> next to it, and apply your rule with a formula; then, on a new sheet, take each participant's mean in each condition with the <code>AVERAGEIFS</code> formula (<code>ÇOKEĞERORTALAMA</code> in Excel in Turkish). Leave the raw CSV files untouched: they are handed in exactly as they are.</div>
+  <div class="callout"><b>The next step is in Excel.</b> Open the file you downloaded. Type <code>rt_ms</code> as the header of the first empty column and <code>include</code> next to it, and apply your rule with a formula; then, on a new sheet, take each participant's mean in each condition with the <code>AVERAGEIFS</code> formula (<code>ÇOKEĞERORTALAMA</code> in Excel in Turkish). Leave the raw CSV files untouched: they are handed in exactly as they are. All the formulas for the four tasks are in <a href="#formulas">Formulas</a> below.</div>
 </section>
+<section id="formulas">
+  <h2>Formulas</h2>
+  <p class="lede">Every formula for the four class tasks, ready to copy. Choose your program and the task, press <b>Copy</b>, then paste the formula into the formula bar and press Enter.</p>
+  <div class="step">
+    <h3>Your program</h3>
+    <div class="seg" id="fxProg"><label><input type="radio" name="fxp" value="0" checked>Excel in English</label><label><input type="radio" name="fxp" value="1">Excel in Turkish</label><label><input type="radio" name="fxp" value="2">LibreOffice</label></div>
+    <div class="lo" id="fxLo" hidden><b class="t">LibreOffice: set this once, before you paste any formula</b><ol><li>Open <b>Tools → Options → LibreOffice Calc → Formula</b> (on a Mac: <b>LibreOffice → Preferences → LibreOffice Calc → Formula</b>).</li><li><b>Formula syntax: Excel A1.</b> With the default, Calc A1, a sheet reference is written <code>$data.K2</code>, so <code>data!K:K</code> gives an error.</li><li><b>Use English function names:</b> ticked.</li><li><b>Separators → Function:</b> <code>,</code> (comma).</li><li>Interface and locale: <b>Tools → Options → Language Settings → Languages</b> → User interface and Locale setting: <b>English (USA)</b>.</li><li>Click OK. The settings stay for every file you open. In LibreOffice the formulas are the same as in Excel in English.</li></ol></div>
+    <h3>Task</h3>
+    <div class="seg" id="fxTask"><label><input type="radio" name="fxt" value="0" checked>Stroop</label><label><input type="radio" name="fxt" value="1">Posner</label><label><input type="radio" name="fxt" value="2">N-back</label><label><input type="radio" name="fxt" value="3">Task switching</label></div>
+    <p class="fnote" id="fxCols"></p>
+    <div id="fxBody"></div>
+    <div class="callout paste"><b>Pasting a formula</b><ul><li>Select the cell, click in the formula bar (or double-click the cell), paste with Ctrl+V (⌘V on a Mac) and press Enter.</li><li>If the formula stays as text in the cell, the cell is formatted as Text: Excel <b>Format Cells → General</b> (Excel in Turkish: Hücreleri Biçimlendir → Genel), LibreOffice <b>Format → Clear Direct Formatting</b>. Then double-click the cell and press Enter.</li><li>If the formula gives #NAME? (#AD? in Excel in Turkish), its spelling does not match your program: choose the right program above.</li></ul></div>
+  </div>
+</section>
+
 <p class="note foot">This page is a teaching tool that runs inside your browser; the files you choose are not uploaded anywhere.</p>
 </div>
 <script>
@@ -413,6 +457,59 @@ const dz = $('drop');
 ['dragenter', 'dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('over'); }));
 dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+/* ---------- formulas ---------- */
+(() => {
+const FX = [{"key": "stroop", "cols": "H key_resp.corr · I key_resp.rt → K rt_ms, L include", "data": [{"cell": "K", "head": "rt_ms", "en": "=IF(I2=\"\",\"\",I2*1000)", "tr": "=EĞER(I2=\"\";\"\";I2*1000)"}, {"cell": "L", "head": "include", "en": "=IF(AND(H2=1,K2>=200,K2<=2000),1,0)", "tr": "=EĞER(VE(H2=1;K2>=200;K2<=2000);1;0)"}], "summary": [{"head": "rt_congruent", "en": "=AVERAGEIFS(data!K:K,data!A:A,A2,data!E:E,\"congruent\",data!L:L,1)", "tr": "=ÇOKEĞERORTALAMA(data!K:K;data!A:A;A2;data!E:E;\"congruent\";data!L:L;1)"}, {"head": "rt_incongruent", "en": "=AVERAGEIFS(data!K:K,data!A:A,A2,data!E:E,\"incongruent\",data!L:L,1)", "tr": "=ÇOKEĞERORTALAMA(data!K:K;data!A:A;A2;data!E:E;\"incongruent\";data!L:L;1)"}, {"head": "acc_congruent", "en": "=AVERAGEIFS(data!H:H,data!A:A,A2,data!E:E,\"congruent\")", "tr": "=ÇOKEĞERORTALAMA(data!H:H;data!A:A;A2;data!E:E;\"congruent\")"}, {"head": "acc_incongruent", "en": "=AVERAGEIFS(data!H:H,data!A:A,A2,data!E:E,\"incongruent\")", "tr": "=ÇOKEĞERORTALAMA(data!H:H;data!A:A;A2;data!E:E;\"incongruent\")"}, {"head": "acc_overall", "en": "=AVERAGEIF(data!A:A,A2,data!H:H)", "tr": "=EĞERORTALAMA(data!A:A;A2;data!H:H)"}], "rule": "acc_overall below 0.70 → the participant is left out (in the class data: nocode_1). Then delete the acc_overall column.", "last": "A1201", "uniq": {"en": "=UNIQUE(data!A2:A1201)", "tr": "=BENZERSİZ(data!A2:A1201)"}}, {"key": "posner", "cols": "C validity · I key_resp.corr · J key_resp.rt → L rt_ms, M include", "data": [{"cell": "L", "head": "rt_ms", "en": "=IF(J2=\"\",\"\",J2*1000)", "tr": "=EĞER(J2=\"\";\"\";J2*1000)"}, {"cell": "M", "head": "include", "en": "=IF(AND(I2=1,L2>=200,L2<=2000),1,0)", "tr": "=EĞER(VE(I2=1;L2>=200;L2<=2000);1;0)"}], "summary": [{"head": "rt_valid", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!C:C,\"valid\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!C:C;\"valid\";data!M:M;1)"}, {"head": "rt_neutral", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!C:C,\"neutral\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!C:C;\"neutral\";data!M:M;1)"}, {"head": "rt_invalid", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!C:C,\"invalid\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!C:C;\"invalid\";data!M:M;1)"}, {"head": "false_alarm", "en": "=1-AVERAGEIFS(data!I:I,data!A:A,A2,data!C:C,\"catch\")", "tr": "=1-ÇOKEĞERORTALAMA(data!I:I;data!A:A;A2;data!C:C;\"catch\")"}, {"head": "acc_overall", "en": "=AVERAGEIF(data!A:A,A2,data!I:I)", "tr": "=EĞERORTALAMA(data!A:A;A2;data!I:I)"}], "rule": "acc_overall below 0.70 → the participant is left out (in the class data: nobody). Then delete the acc_overall column.", "last": "A1441", "uniq": {"en": "=UNIQUE(data!A2:A1441)", "tr": "=BENZERSİZ(data!A2:A1441)"}}, {"key": "nback", "cols": "B load · F is_target · J key_resp.corr · K key_resp.rt → M rt_ms, N include", "data": [{"cell": "M", "head": "rt_ms", "en": "=IF(K2=\"\",\"\",K2*1000)", "tr": "=EĞER(K2=\"\";\"\";K2*1000)"}, {"cell": "N", "head": "include", "en": "=IF(AND(J2=1,M2>=200,M2<=2000),1,0)", "tr": "=EĞER(VE(J2=1;M2>=200;M2<=2000);1;0)"}], "summary": [{"head": "hit_1back", "en": "=AVERAGEIFS(data!J:J,data!A:A,A2,data!B:B,1,data!F:F,1)", "tr": "=ÇOKEĞERORTALAMA(data!J:J;data!A:A;A2;data!B:B;1;data!F:F;1)"}, {"head": "hit_2back", "en": "=AVERAGEIFS(data!J:J,data!A:A,A2,data!B:B,2,data!F:F,1)", "tr": "=ÇOKEĞERORTALAMA(data!J:J;data!A:A;A2;data!B:B;2;data!F:F;1)"}, {"head": "fa_1back", "en": "=1-AVERAGEIFS(data!J:J,data!A:A,A2,data!B:B,1,data!F:F,0)", "tr": "=1-ÇOKEĞERORTALAMA(data!J:J;data!A:A;A2;data!B:B;1;data!F:F;0)"}, {"head": "fa_2back", "en": "=1-AVERAGEIFS(data!J:J,data!A:A,A2,data!B:B,2,data!F:F,0)", "tr": "=1-ÇOKEĞERORTALAMA(data!J:J;data!A:A;A2;data!B:B;2;data!F:F;0)"}, {"head": "rt_hit_1back", "en": "=AVERAGEIFS(data!M:M,data!A:A,A2,data!B:B,1,data!F:F,1,data!N:N,1)", "tr": "=ÇOKEĞERORTALAMA(data!M:M;data!A:A;A2;data!B:B;1;data!F:F;1;data!N:N;1)"}, {"head": "rt_hit_2back", "en": "=AVERAGEIFS(data!M:M,data!A:A,A2,data!B:B,2,data!F:F,1,data!N:N,1)", "tr": "=ÇOKEĞERORTALAMA(data!M:M;data!A:A;A2;data!B:B;2;data!F:F;1;data!N:N;1)"}], "rule": "hit_1back below 0.70 → the participant is left out (each block has 12 targets: at least 9 hits). 1-back is the easy block; a participant who misses it is not doing the task. In the class data: nobody.", "last": "A1281", "uniq": {"en": "=UNIQUE(data!A2:A1281)", "tr": "=BENZERSİZ(data!A2:A1281)"}}, {"key": "taskswitch", "cols": "C task · F trial_type · I key_resp.corr · J key_resp.rt → L rt_ms, M include", "data": [{"cell": "L", "head": "rt_ms", "en": "=IF(J2=\"\",\"\",J2*1000)", "tr": "=EĞER(J2=\"\";\"\";J2*1000)"}, {"cell": "M", "head": "include", "en": "=IF(AND(I2=1,L2>=200,L2<=2000),1,0)", "tr": "=EĞER(VE(I2=1;L2>=200;L2<=2000);1;0)"}], "summary": [{"head": "rt_repeat", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!F:F,\"repeat\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!F:F;\"repeat\";data!M:M;1)"}, {"head": "rt_switch", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!F:F,\"switch\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!F:F;\"switch\";data!M:M;1)"}, {"head": "acc_repeat", "en": "=AVERAGEIFS(data!I:I,data!A:A,A2,data!F:F,\"repeat\")", "tr": "=ÇOKEĞERORTALAMA(data!I:I;data!A:A;A2;data!F:F;\"repeat\")"}, {"head": "acc_switch", "en": "=AVERAGEIFS(data!I:I,data!A:A,A2,data!F:F,\"switch\")", "tr": "=ÇOKEĞERORTALAMA(data!I:I;data!A:A;A2;data!F:F;\"switch\")"}, {"head": "rt_parity_repeat", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!C:C,\"parity\",data!F:F,\"repeat\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!C:C;\"parity\";data!F:F;\"repeat\";data!M:M;1)"}, {"head": "rt_parity_switch", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!C:C,\"parity\",data!F:F,\"switch\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!C:C;\"parity\";data!F:F;\"switch\";data!M:M;1)"}, {"head": "rt_magnitude_repeat", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!C:C,\"magnitude\",data!F:F,\"repeat\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!C:C;\"magnitude\";data!F:F;\"repeat\";data!M:M;1)"}, {"head": "rt_magnitude_switch", "en": "=AVERAGEIFS(data!L:L,data!A:A,A2,data!C:C,\"magnitude\",data!F:F,\"switch\",data!M:M,1)", "tr": "=ÇOKEĞERORTALAMA(data!L:L;data!A:A;A2;data!C:C;\"magnitude\";data!F:F;\"switch\";data!M:M;1)"}, {"head": "acc_overall", "en": "=AVERAGEIF(data!A:A,A2,data!I:I)", "tr": "=EĞERORTALAMA(data!A:A;A2;data!I:I)"}], "rule": "acc_overall below 0.70 → the participant is left out (in the class data: E9876). Then delete the acc_overall column.", "last": "A1041", "uniq": {"en": "=UNIQUE(data!A2:A1041)", "tr": "=BENZERSİZ(data!A2:A1041)"}}];
+const T = {"progs": ["Excel in English", "Excel in Turkish", "LibreOffice"], "default": 0, "th": ["Cell", "Header", "Formula", ""], "copy": "Copy", "copied": "Copied", "copyfail": "Select and copy", "colsnote": "Column letters are those of the class data downloaded from this page with the default columns. In your own task, check every letter against the headers.", "rd": ["Data → Remove Duplicates", "Veri → Yinelenenleri Kaldır"], "lastnote": "Write the last row of your own data in place of {N}.", "g_data": "<b>data</b> sheet · two new columns: header in row 1, formula in row 2, then double-click the bottom-right corner of the cell", "g_part": "<b>summary</b> sheet · column A: one row per participant", "g_sum": "<b>summary</b> sheet · header in row 1, formula in row 2, then copy down", "g_rule": "Participant rule (on the copy pasted as values)", "part_x": "Type <code>participant</code> in A1. Excel 2021 and 365: the formula below in A2. Older Excel: copy column A of data here, then <b>{RD}</b>.", "part_lo": "Select column A on data → <b>Data → More Filters → Standard Filter</b>: participant = Not Empty; under Options tick <b>No duplications</b> and <b>Copy results to</b> <code>$summary.$A$1</code>."};
+const $f = id => document.getElementById(id);
+let prog = T.default, task = 0;
+try { const p = localStorage.getItem('lb9_prog'); if (p !== null && T.progs[+p]) prog = +p; } catch (e) {}
+document.querySelectorAll('#fxProg input').forEach(r => { r.checked = (+r.value === prog); r.onchange = () => { prog = +r.value; try { localStorage.setItem('lb9_prog', String(prog)); } catch (e) {} draw(); }; });
+document.querySelectorAll('#fxTask input').forEach(r => r.onchange = () => { task = +r.value; draw(); });
+const pick = f => prog === 1 ? f.tr : f.en;
+function copyText(s){
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s);
+  return new Promise((res, rej) => {
+    const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); ok ? res() : rej();
+  });
+}
+function row(cell, head, f){
+  const s = pick(f);
+  return '<tr><td class="cell">' + esc(cell) + '</td><td class="hd">' + esc(head) + '</td><td class="fo"><code>' + esc(s) + '</code></td>'
+    + '<td class="cp"><button type="button" class="cpb" data-f="' + esc(s) + '">' + esc(T.copy) + '</button></td></tr>';
+}
+const thead = '<thead><tr>' + T.th.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead>';
+function draw(){
+  const k = FX[task];
+  $f('fxLo').hidden = prog !== 2;
+  $f('fxCols').textContent = k.cols + ' · ' + T.colsnote;
+  let h = '<div class="fg"><h4>' + T.g_data + '</h4><table class="fx">' + thead + '<tbody>'
+    + k.data.map(d => row(d.cell + '2', d.head, d)).join('') + '</tbody></table></div>';
+  h += '<div class="fg"><h4>' + T.g_part + '</h4>';
+  if (prog === 2) h += '<p class="rule">' + T.part_lo + '</p>';
+  else h += '<p class="rule">' + T.part_x.replace('{RD}', T.rd[prog]) + '</p><table class="fx">' + thead + '<tbody>' + row('A2', 'participant', k.uniq) + '</tbody></table><p class="fnote">' + esc(T.lastnote.replace('{N}', k.last)) + '</p>';
+  h += '</div>';
+  h += '<div class="fg"><h4>' + T.g_sum + '</h4><table class="fx">' + thead + '<tbody>'
+    + k.summary.map((m, i) => row(String.fromCharCode(66 + i) + '2', m.head, m)).join('') + '</tbody></table></div>';
+  h += '<div class="fg"><h4>' + T.g_rule + '</h4><p class="rule">' + esc(k.rule) + '</p></div>';
+  $f('fxBody').innerHTML = h;
+  $f('fxBody').querySelectorAll('.cpb').forEach(b => b.onclick = () => {
+    copyText(b.dataset.f).then(() => {
+      b.textContent = T.copied; b.classList.add('done');
+      setTimeout(() => { b.textContent = T.copy; b.classList.remove('done'); }, 1600);
+    }, () => {
+      b.textContent = T.copyfail;
+      const c = b.closest('tr').querySelector('code'); const r = document.createRange(); r.selectNodeContents(c);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    });
+  });
+}
+draw();
+})();
 </script>
 </body>
 </html>
