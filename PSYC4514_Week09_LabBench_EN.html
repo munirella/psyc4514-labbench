@@ -121,7 +121,7 @@
 <div class="wrap">
 <section>
   <h2>Combine files</h2>
-  <p class="lede">PsychoPy writes a separate CSV file for each participant, with one row per trial. This page lines the files up by column name, keeps only the rows of the loop you choose, and writes everything into a single Excel file (.xlsx). Your files never leave your computer; everything happens inside the browser.</p>
+  <p class="lede">PsychoPy writes a separate CSV file for each participant, with one row per trial. This page lines the files up by column name, keeps only the rows of the loop(s) you choose, and writes everything into a single Excel file (.xlsx). Your files never leave your computer; everything happens inside the browser.</p>
 
   <div class="step" id="st1">
     <h3>1 · Choose the files</h3>
@@ -136,7 +136,7 @@
 
   <div class="step" id="st2" hidden>
     <h3>2 · Which rows?</h3>
-    <p class="note" style="margin:0 0 10px">Choose the loop of your main trials. Practice and instruction rows do not go into the file.</p>
+    <p class="note" style="margin:0 0 10px">Choose the loop of your main trials. Practice and instruction rows do not go into the file. If your main trials are split over several loops (for example, one loop per block), tick all of them: their rows go into one file in the order they were run, and a <code>loop</code> column at the end shows which loop each row came from.</p>
     <div class="loops" id="loops"></div>
   </div>
 
@@ -182,7 +182,7 @@ const L = {
  fOther: x => `File from another task (expName: ${x}); not included.`,
  fTab: 'Tab-separated: the file looks like it was opened and re-saved in Excel. Never open and save the raw files.',
  fSemi: 'Semicolon-separated: the file looks like it was saved by Excel with Turkish settings; decimal commas were converted to points.',
- fNoLoop: lp => `This file has no rows from the ${lp} loop.`,
+ fNoLoop: lp => lp.length > 1 ? `This file has no rows from the ${lp.join(', ')} loops.` : `This file has no rows from the ${lp[0] || ''} loop.`,
  fShort: (a, b) => `Fewer main trials than the other files (${a}/${b}): the run may have stopped early.`,
  fNoResp: 'No response was recorded on any main trial.',
  okFlag: 'No problems found',
@@ -196,6 +196,7 @@ const L = {
  gResp: 'Response',
  gOther: n => `Other columns (${n})`,
  fileCol: 'file',
+ loopCol: 'loop',
  summary: (f, r, c) => `${f} files · ${r} rows · ${c} columns`,
  previewNote: k => `Showing the first ${k} rows.`,
  sheet: 'data',
@@ -207,7 +208,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const META = new Set(['thisN','thisTrialN','thisRepN','thisIndex','notes','piloting','participant','session','date','expName','expVersion','psychopyVersion','frameRate','expStart']);
 const RESP = /^(.+)\.(keys|corr|rt|clicked_name|time)$/;
 let files = [];      // parsed files, sorted by name
-let loop = null;     // chosen loop
+let sel = [];        // chosen loops (main trials)
 let chosen = null;   // Set of chosen columns (null = defaults)
 let skipped = 0;
 
@@ -267,14 +268,17 @@ async function addFiles(list){
   files = [...byName.values()].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   chosen = null;
   const all = [...new Set(files.flatMap(f => f.loops))];
-  if (!loop || !all.includes(loop)){
-    if (all.includes('trials')) loop = 'trials';
-    else loop = all.sort((a, b) => count(b) - count(a))[0] || null;
+  sel = sel.filter(lp => all.includes(lp));
+  if (!sel.length){
+    if (all.includes('trials')) sel = ['trials'];
+    else { const best = [...all].sort((a, b) => count(b) - count(a))[0]; sel = best ? [best] : []; }
   }
   render();
 }
 function count(lp){ return files.reduce((s, f) => s + f.data.filter(r => f.get(r, lp + '.thisN') !== '').length, 0); }
-function mainRows(f){ return loop ? f.data.filter(r => f.get(r, loop + '.thisN') !== '') : []; }
+function inLoop(f, r, lp){ return f.get(r, lp + '.thisN') !== ''; }
+function mainRows(f){ return sel.length ? f.data.filter(r => sel.some(lp => inLoop(f, r, lp))) : []; }
+function loopOf(f, r){ const m = sel.filter(lp => inLoop(f, r, lp)); return m.length > 1 ? m.sort((a, b) => count(a) - count(b))[0] : (m[0] || ''); }
 function respCols(f){ return f.hdr.filter(h => RESP.test(h) && !files.some(g => g.loops.includes(h.split('.')[0]))); }
 function isNoResp(v){ return v === '' || v === 'None' || v === '[]'; }
 
@@ -301,7 +305,7 @@ function analyse(){
   });
   const full = Math.max(0, ...files.filter(f => f.exp === major || !major).map(f => f.rows.length));
   files.forEach(f => {
-    if (!f.rows.length){ f.flags.push(L.fNoLoop(loop)); if (!f.userSet) f.use = false; }
+    if (!f.rows.length){ if (sel.length) f.flags.push(L.fNoLoop(sel)); if (!f.userSet) f.use = false; }
     else if (f.rows.length < full) f.flags.push(L.fShort(f.rows.length, full));
     if (f.rows.length && f.nresp === 0) f.flags.push(L.fNoResp);
   });
@@ -323,8 +327,8 @@ function renderFiles(){
 }
 function renderLoops(){
   const all = [...new Set(files.flatMap(f => f.loops))];
-  $('loops').innerHTML = all.map(lp => '<label><input type="radio" name="lp" value="' + esc(lp) + '"' + (lp === loop ? ' checked' : '') + '><code>' + esc(lp) + '</code><span class="note">' + esc(L.rowsN(count(lp))) + '</span></label>').join('');
-  $('loops').querySelectorAll('input').forEach(r => r.onchange = () => { loop = r.value; chosen = null; files.forEach(f => { if (!f.userSet) f.use = true; }); render(); });
+  $('loops').innerHTML = all.map(lp => '<label><input type="checkbox" value="' + esc(lp) + '"' + (sel.includes(lp) ? ' checked' : '') + '><code>' + esc(lp) + '</code><span class="note">' + esc(L.rowsN(count(lp))) + '</span></label>').join('');
+  $('loops').querySelectorAll('input').forEach(r => r.onchange = () => { sel = all.filter(lp => lp === r.value ? r.checked : sel.includes(lp)); chosen = null; files.forEach(f => { if (!f.userSet) f.use = true; }); render(); });
 }
 function columnInfo(){
   const used = files.filter(f => f.use);
@@ -358,12 +362,14 @@ function outColumns(){
   const ci = columnInfo();
   const cols = ['participant', ...[...ci.cond, ...ci.resp, ...ci.other].filter(c => chosen.has(c))];
   if (chosen.has('__file')) cols.push('__file');
+  if (sel.length > 1) cols.push('__loop');
   return cols;
 }
 const NUM = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 function cellValue(f, r, col){
   if (col === 'participant') return f.label;
   if (col === '__file') return f.name;
+  if (col === '__loop') return loopOf(f, r);
   let v = f.get(r, col);
   if (v === '') return null;
   if (f.sep === ';' && /^[-+]?\d+,\d+$/.test(v)) v = v.replace(',', '.');
@@ -374,7 +380,7 @@ function combined(){
   const cols = outColumns();
   const rows = [];
   files.filter(f => f.use).forEach(f => f.rows.forEach(r => rows.push(cols.map(c => cellValue(f, r, c)))));
-  return { cols: cols.map(c => c === '__file' ? L.fileCol : c), rows };
+  return { cols: cols.map(c => c === '__file' ? L.fileCol : c === '__loop' ? L.loopCol : c), rows };
 }
 function renderPreview(){
   const { cols, rows } = combined();
